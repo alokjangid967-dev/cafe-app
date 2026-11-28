@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:9000";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://cafe-app-ve2z.onrender.com";
 
 const api = axios.create({
   baseURL: `${API_BASE_URL}/api`,

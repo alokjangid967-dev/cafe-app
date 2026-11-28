@@ -36,7 +36,7 @@ const server = http.createServer(app);
 const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:3001",
-  "https://cafe-app-roan.vercel.app",
+  "https://cafe-app-self.vercel.app",
   ...(process.env.FRONTEND_URL
     ? process.env.FRONTEND_URL.split(",").map((url) => url.trim().replace(/\/$/, ""))
     : []),
