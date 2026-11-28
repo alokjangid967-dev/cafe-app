@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+
+  /* ===== Background ===== */
+  --color-background: #F8F5F2;   /* Warm cream */
+  --color-foreground: #2D2D2D;   /* Main text */
+
+  /* ===== Surface / Card ===== */
+  --color-card: #FFFFFF;
+  --color-card-soft: #F3ECE6;
+
+  /* ===== Brand ===== */
+--color-primary: #8B5E3C;        /* Lighter coffee brown (NEW) */
+--color-primary-hover: #744B2B;  /* Hover shade */
+
+  --color-secondary: #C4A484;    /* Latte beige */
+
+  /* ===== CTA ===== */
+  --color-accent: #E63946;       /* Order button */
+  --color-accent-hover: #D62839;
+
+  /* ===== Border ===== */
+  --color-border: #E5DED8;
+
+  /* ===== Text muted ===== */
+  --color-text-muted: #7A6E66;
+
+  /* ===== Status ===== */
+  --color-success: #2A9D8F;
+  --color-warning: #F4A261;
+  --color-info: #457B9D;
+  --color-error: #E63946;
+}
+
+@layer base {
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01", "ss02", "cv01", "cv02";
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full hover:bg-[#D6CCC2] transition-colors;
+  }
+
+  /* Selection */
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
+
+}
+
+@layer components {
+
+  /* Card */
+  .glass-card {
+    @apply bg-card border border-border rounded-2xl shadow-sm
+           hover:bg-[var(--color-card-soft)]
+           transition-all duration-300;
+  }
+
+  /* Primary button (coffee brown) */
+  .btn-primary {
+    @apply bg-primary hover:bg-[var(--color-primary-hover)]
+           text-white font-medium px-4 py-2 rounded-xl
+           transition-all active:scale-95
+           flex items-center justify-center gap-2;
+  }
+
+  /* Accent button (order button) */
+  .btn-accent {
+    @apply bg-accent hover:bg-[var(--color-accent-hover)]
+           text-white font-medium px-4 py-2 rounded-xl
+           transition-all active:scale-95
+           flex items-center justify-center gap-2;
+  }
+
+  /* Glow effect */
+  .stat-card-glow {
+    @apply absolute -inset-1 bg-primary/10 blur opacity-0
+           group-hover:opacity-100 transition duration-500 rounded-2xl;
+  }
+
+  /* Muted text utility */
+  .text-muted {
+    color: var(--color-text-muted);
+  }
+
+}
