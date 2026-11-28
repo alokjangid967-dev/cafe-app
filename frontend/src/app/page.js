@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
-import { Coffee, Loader2 } from "lucide-react";
+import { Coffee, QrCode, ShoppingBag, BarChart3, ArrowRight, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function LandingPage() {
@@ -16,67 +16,94 @@ export default function LandingPage() {
     }
   }, [isAuthenticated, isLoading, router]);
 
-  // Show a minimal loader while hydrating auth state
   if (isLoading || isAuthenticated) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-6">
-        <div className="relative">
-          <div className="w-16 h-16 border-4 border-secondary/20 border-t-primary rounded-full animate-spin" />
-          <div className="absolute inset-0 flex items-center justify-center text-primary/40">
-            <Coffee size={20} className="animate-pulse" />
-          </div>
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
+        <div className="w-12 h-12 rounded-2xl bg-card border border-border shadow-sm flex items-center justify-center">
+          <Coffee size={20} className="text-primary animate-pulse" />
         </div>
-        <p className="text-[10px] font-black text-text-muted uppercase tracking-[0.4em] animate-pulse">
-          Brewing Your Atelier...
-        </p>
+        <p className="text-xs font-medium text-text-muted">Brewing your workspace...</p>
       </div>
     );
   }
 
+  const features = [
+    { icon: <QrCode size={15} />, title: "Table QR Menus", desc: "Instant scan & browse" },
+    { icon: <ShoppingBag size={15} />, title: "Live Order Feed", desc: "Real-time kitchen sync" },
+    { icon: <BarChart3 size={15} />, title: "Daily Insights", desc: "Revenue & table flow" },
+  ];
+
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
-      {/* Background glows */}
+    <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-5 relative overflow-hidden">
+      {/* Subtle warm radial accents */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute top-[-10%] right-[-10%] w-[400px] h-[400px] bg-primary/5 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[400px] h-[400px] bg-secondary/10 blur-[120px] rounded-full" />
+        <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary/6 blur-3xl rounded-full" />
+        <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-secondary/12 blur-3xl rounded-full" />
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="z-10 flex flex-col items-center gap-8 max-w-md"
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="z-10 w-full max-w-lg space-y-5"
       >
-        <div className="w-24 h-24 rounded-[2.5rem] bg-card border border-border shadow-xl flex items-center justify-center">
-          <Coffee className="text-primary" size={42} />
+        {/* Main Compact Hero Box */}
+        <div className="bg-card border border-border rounded-3xl p-7 sm:p-9 shadow-[0_10px_40px_rgba(139,94,60,0.07)] text-center space-y-6">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card-soft border border-border text-primary text-[11px] font-semibold">
+            <Sparkles size={12} />
+            <span>QR Ordering & Cafe Suite</span>
+          </div>
+
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/15 flex items-center justify-center text-primary">
+              <Coffee size={26} />
+            </div>
+            <div>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-foreground tracking-tight">
+                Cafe<span className="text-primary">Flow</span>
+              </h1>
+              <p className="text-sm text-text-muted mt-1.5 max-w-sm mx-auto leading-relaxed">
+                A calm, modern workspace for QR table ordering, live kitchen tickets, and cafe management.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
+            <Link
+              href="/login"
+              className="btn-primary flex-1 h-11 text-sm rounded-xl"
+            >
+              <span>Owner Login</span>
+              <ArrowRight size={15} />
+            </Link>
+            <Link
+              href="/register"
+              className="flex-1 h-11 rounded-xl text-sm font-semibold border border-border bg-background text-foreground hover:bg-card-soft hover:border-primary/30 transition-all flex items-center justify-center"
+            >
+              Register Cafe
+            </Link>
+          </div>
         </div>
 
-        <div className="space-y-3">
-          <h1 className="font-display text-5xl md:text-6xl font-black text-foreground tracking-tighter uppercase italic leading-none">
-            Cafe<span className="text-primary">Flow</span>
-          </h1>
-          <p className="text-text-muted text-sm font-black uppercase tracking-[0.3em]">
-            Premium QR Ordering System
-          </p>
-        </div>
-
-        <p className="text-text-muted text-sm max-w-xs leading-relaxed">
-          The modern QR-based ordering system for cafes. Boost efficiency and delight your customers.
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-4 w-full max-w-xs">
-          <Link
-            href="/login"
-            className="btn-primary flex-1 text-center py-4 rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-primary/20"
-          >
-            Owner Login
-          </Link>
-          <Link
-            href="/register"
-            className="flex-1 text-center py-4 rounded-2xl text-sm font-black uppercase tracking-widest border border-border text-foreground hover:border-primary/40 hover:bg-card transition-all"
-          >
-            Register Cafe
-          </Link>
+        {/* 3 Small Feature Boxes */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {features.map((f, idx) => (
+            <motion.div
+              key={f.title}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, delay: 0.1 + idx * 0.05 }}
+              className="bg-card border border-border rounded-2xl p-3.5 flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2 shadow-xs"
+            >
+              <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                {f.icon}
+              </div>
+              <div className="text-left">
+                <p className="text-xs font-semibold text-foreground">{f.title}</p>
+                <p className="text-[11px] text-text-muted">{f.desc}</p>
+              </div>
+            </motion.div>
+          ))}
         </div>
       </motion.div>
     </div>

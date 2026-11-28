@@ -9,12 +9,13 @@ export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
 
   const addToast = useCallback((message, type = "success") => {
-    const id = Math.random().toString(36).substr(2, 9);
-    setToasts((prev) => [...prev, { id, message, type }]);
-    
+    const id = Math.random().toString(36).slice(2, 11);
+    const text = typeof message === "string" ? message : message?.message || "Notification";
+    setToasts((prev) => [...prev, { id, message: text, type }]);
+
     setTimeout(() => {
       setToasts((prev) => prev.filter((toast) => toast.id !== id));
-    }, 4000);
+    }, 3800);
   }, []);
 
   const removeToast = (id) => {
@@ -24,57 +25,63 @@ export const ToastProvider = ({ children }) => {
   const getStatusStyles = (type) => {
     switch (type) {
       case "success":
-        return "bg-[#2A9D8F]/10 border-[#2A9D8F]/20 text-[#2A9D8F]";
+        return "bg-card border-success/30 text-foreground";
       case "error":
-        return "bg-[#E63946]/10 border-[#E63946]/20 text-[#E63946]";
+        return "bg-card border-error/30 text-foreground";
       case "warning":
-        return "bg-[#F4A261]/10 border-[#F4A261]/20 text-[#F4A261]";
+        return "bg-card border-warning/30 text-foreground";
       case "info":
-        return "bg-[#457B9D]/10 border-[#457B9D]/20 text-[#457B9D]";
+        return "bg-card border-info/30 text-foreground";
       default:
         return "bg-card border-border text-foreground";
+    }
+  };
+
+  const getIconBox = (type) => {
+    switch (type) {
+      case "success":
+        return "bg-success/10 text-success border-success/20";
+      case "error":
+        return "bg-error/10 text-error border-error/20";
+      case "warning":
+        return "bg-warning/15 text-warning border-warning/25";
+      case "info":
+        return "bg-info/10 text-info border-info/20";
+      default:
+        return "bg-card-soft text-primary border-border";
     }
   };
 
   return (
     <ToastContext.Provider value={{ addToast }}>
       {children}
-      {/* Container: Top-center on mobile, Top-right on desktop */}
-      <div className="fixed top-0 left-0 right-0 md:top-6 md:right-6 md:left-auto z-[9999] flex flex-col items-center md:items-end gap-3 p-4 pointer-events-none">
+      <div className="fixed top-3 left-0 right-0 md:top-5 md:right-5 md:left-auto z-[9999] flex flex-col items-center md:items-end gap-2 px-4 pointer-events-none">
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              // Entrance animation: Slide from right and drop slightly from top
-              initial={{ opacity: 0, x: 50, y: -20 }}
-              animate={{ opacity: 1, x: 0, y: 0 }}
-              exit={{ opacity: 0, x: 20, scale: 0.95, transition: { duration: 0.2 } }}
-              className={`
-                pointer-events-auto
-                flex items-center gap-3 px-5 py-4 
-                rounded-2xl shadow-xl border backdrop-blur-md 
-                w-full max-w-[95vw] md:w-auto md:min-w-[320px] md:max-w-md
-                ${getStatusStyles(toast.type)}
-              `}
+              initial={{ opacity: 0, y: -10, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.97 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className={`pointer-events-auto flex items-center gap-3 px-3.5 py-2.5 rounded-xl shadow-lg shadow-foreground/5 border backdrop-blur-md w-full max-w-sm ${getStatusStyles(toast.type)}`}
             >
-              <div className="shrink-0">
-                {toast.type === "success" && <CheckCircle size={22} />}
-                {toast.type === "error" && <AlertCircle size={22} />}
-                {toast.type === "info" && <Info size={22} />}
-                {toast.type === "warning" && <AlertCircle size={22} />}
+              <div className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${getIconBox(toast.type)}`}>
+                {toast.type === "success" && <CheckCircle size={15} />}
+                {toast.type === "error" && <AlertCircle size={15} />}
+                {toast.type === "info" && <Info size={15} />}
+                {toast.type === "warning" && <AlertCircle size={15} />}
               </div>
 
-              <div className="flex-1">
-                <p className="text-sm font-semibold leading-tight tracking-tight">
-                  {toast.message}
-                </p>
-              </div>
+              <p className="flex-1 text-xs font-medium leading-snug text-foreground">
+                {toast.message}
+              </p>
 
-              <button 
-                onClick={() => removeToast(toast.id)} 
-                className="shrink-0 p-1 hover:bg-black/5 rounded-full transition-colors"
+              <button
+                onClick={() => removeToast(toast.id)}
+                className="shrink-0 p-1 text-text-muted hover:text-foreground hover:bg-card-soft rounded-lg transition-colors"
               >
-                <X size={18} />
+                <X size={14} />
               </button>
             </motion.div>
           ))}

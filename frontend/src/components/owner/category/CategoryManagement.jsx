@@ -1,28 +1,26 @@
 "use client";
-import {useState, useEffect} from "react";
-import {motion, AnimatePresence} from "framer-motion";
+import { useState, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus,
   Layers,
-  Search,
   Edit3,
   Trash2,
-  Sparkles,
   Loader2,
   RefreshCw,
 } from "lucide-react";
-import {getCategories, deleteCategory} from "@/services/categoryServices";
+import { getCategories, deleteCategory } from "@/services/categoryServices";
 import CategoryForm from "./CategoryForm";
-import {useToast} from "@/components/Toast";
+import { useToast } from "@/components/Toast";
 
 export default function CategoryManagement() {
-  const {addToast} = useToast();
+  const { addToast } = useToast();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
 
-  const fetchCategories = async () => {
+  const fetchCategories = useCallback(async () => {
     setLoading(true);
     try {
       const token = localStorage.getItem("token");
@@ -33,18 +31,18 @@ export default function CategoryManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     fetchCategories();
-  }, []);
+  }, [fetchCategories]);
 
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to retire this category?")) {
       try {
         const token = localStorage.getItem("token");
         await deleteCategory(id, token);
-        addToast("Category archived successfully.", "success");
+        addToast("Category deleted successfully.", "success");
         fetchCategories();
       } catch (err) {
         addToast(err, "error");
@@ -53,86 +51,93 @@ export default function CategoryManagement() {
   };
 
   return (
-    <div className="space-y-6 pb-10">
-      {/* Artisanal Header */}
-      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-border pb-6">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-primary">
-            <Layers size={16} />
-            <span className="text-[10px] font-black uppercase tracking-[0.4em]">
-              Menu Architecture
+    <div className="space-y-5 pb-8">
+      {/* Compact Header */}
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-display font-bold text-foreground tracking-tight">
+              Categories
+            </h1>
+            <span className="text-[11px] font-semibold bg-card border border-border text-text-muted px-2.5 py-0.5 rounded-full">
+              {categories.length}
             </span>
           </div>
-          <h1 className="text-4xl font-display font-black text-foreground tracking-tighter italic">
-            Category Management
-          </h1>
-          <p className="text-text-muted text-sm italic">
-            Organize your menu items into well-structured categories.
+          <p className="text-xs text-text-muted mt-0.5">
+            Organize your menu items into structured collections.
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={fetchCategories}
-            className="p-4 bg-card border border-border rounded-2xl text-text-muted hover:text-primary transition-all shadow-sm"
+            title="Refresh"
+            className="w-10 h-10 bg-card border border-border rounded-xl text-text-muted hover:text-primary hover:border-primary/40 transition-all flex items-center justify-center cursor-pointer"
           >
-            <RefreshCw size={20} className={loading ? "animate-spin" : ""} />
+            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
           </button>
           <button
             onClick={() => {
               setSelectedCategory(null);
               setShowForm(true);
             }}
-            className="btn-primary h-14 px-8 shadow-xl shadow-primary/20 flex items-center gap-3"
+            className="btn-primary h-10 px-4 text-xs rounded-xl"
           >
-            <Plus size={20} />{" "}
-            <span className="text-xs uppercase font-black tracking-widest">
-              Add Category
-            </span>
+            <Plus size={16} />
+            <span>Add Category</span>
           </button>
         </div>
       </header>
 
-      {/* Boutique Category Grid */}
-      <div className="min-h-[400px]">
-        {categories.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      {/* Compact Small-Box Grid */}
+      <div className="min-h-[320px]">
+        {loading && categories.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-20 gap-3">
+            <Loader2 className="animate-spin text-primary" size={26} />
+            <p className="text-xs text-text-muted">Loading categories...</p>
+          </div>
+        ) : categories.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
             <AnimatePresence mode="popLayout">
-              {categories.map((cat) => (
+              {categories.map((cat, idx) => (
                 <motion.div
                   layout
                   key={cat._id}
-                  initial={{opacity: 0, scale: 0.9}}
-                  animate={{opacity: 1, scale: 1}}
-                  exit={{opacity: 0, scale: 0.9}}
-                  className="glass-card group p-8 border-border hover:border-primary/40 transition-all flex flex-col items-center text-center relative overflow-hidden"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.2, delay: idx * 0.02 }}
+                  className="glass-card p-4 flex items-center justify-between gap-3 group"
                 >
-                  <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
-                    <Sparkles size={40} />
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/10">
+                      <Layers size={18} />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-display font-semibold text-foreground truncate">
+                        {cat.name}
+                      </h3>
+                      <p className="text-[11px] text-text-muted">Menu group</p>
+                    </div>
                   </div>
-                  <div className="w-16 h-16 rounded-[1.5rem] bg-primary/5 flex items-center justify-center text-primary mb-6 border border-primary/10">
-                    <Layers size={28} />
-                  </div>
-                  <h3 className="text-xl font-display font-black text-foreground tracking-tight italic mb-2 uppercase">
-                    {cat.name}
-                  </h3>
-                  {/* <p className="text-[10px] font-black text-text-muted uppercase tracking-[0.2em] mb-8">Bespoke Collection</p> */}
 
-                  <div className="flex gap-3 pt-6 border-t border-border w-full justify-center">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       onClick={() => {
                         setSelectedCategory(cat);
                         setShowForm(true);
                       }}
-                      className="p-3 bg-background border border-border rounded-xl text-primary hover:bg-primary hover:text-white transition-all"
+                      title="Edit Category"
+                      className="w-8 h-8 bg-background border border-border rounded-lg text-text-muted hover:text-primary hover:border-primary/40 flex items-center justify-center transition-colors cursor-pointer"
                     >
-                      <Edit3 size={18} />
+                      <Edit3 size={14} />
                     </button>
                     <button
                       onClick={() => handleDelete(cat._id)}
-                      className="p-3 bg-background border border-border rounded-xl text-error hover:bg-error hover:text-white transition-all"
+                      title="Delete Category"
+                      className="w-8 h-8 bg-background border border-border rounded-lg text-text-muted hover:text-error hover:border-error/40 hover:bg-error/5 flex items-center justify-center transition-colors cursor-pointer"
                     >
-                      <Trash2 size={18} />
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 </motion.div>
@@ -140,38 +145,29 @@ export default function CategoryManagement() {
             </AnimatePresence>
           </div>
         ) : (
-          /* 🎨 Premium Empty State - Matches Management Architecture */
           <motion.div
-            initial={{opacity: 0, y: 15}}
-            animate={{opacity: 1, y: 0}}
-            className="flex flex-col items-center justify-center py-32 bg-card/30 rounded-[3.5rem] border border-dashed border-border text-center px-6"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex flex-col items-center justify-center py-20 bg-card/60 rounded-2xl border border-dashed border-border text-center px-6"
           >
-            <div className="w-20 h-20 bg-background rounded-[2.5rem] flex items-center justify-center text-border border border-border shadow-inner mb-6 transition-all duration-700 hover:rotate-12 group">
-              <Layers
-                size={40}
-                strokeWidth={1}
-                className="group-hover:text-primary transition-colors"
-              />
+            <div className="w-12 h-12 bg-background rounded-2xl flex items-center justify-center text-text-muted border border-border mb-3">
+              <Layers size={22} />
             </div>
-            <div className="space-y-2">
-              <h2 className="text-2xl font-display font-black text-foreground uppercase tracking-tight italic">
-                No Categories available
-              </h2>
-              <p className="text-[10px] font-black text-text-muted uppercase tracking-[0.4em] italic max-w-xs leading-loose">
-                Define your categories to organize your items.
-              </p>
-            </div>
+            <h2 className="text-base font-display font-semibold text-foreground">
+              No categories yet
+            </h2>
+            <p className="text-xs text-text-muted mt-1 max-w-xs">
+              Create categories to group your beverages, snacks, and meals.
+            </p>
             <button
               onClick={() => {
                 setSelectedCategory(null);
                 setShowForm(true);
               }}
-              className="mt-10 btn-primary h-14 px-10 shadow-xl shadow-primary/20 flex items-center gap-3 transition-transform active:scale-95"
+              className="mt-5 btn-primary h-10 px-5 text-xs rounded-xl"
             >
-              <Plus size={20} />{" "}
-              <span className="text-xs uppercase font-black tracking-widest">
-                Create First Category
-              </span>
+              <Plus size={15} />
+              <span>Create First Category</span>
             </button>
           </motion.div>
         )}

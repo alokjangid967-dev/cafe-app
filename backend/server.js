@@ -33,10 +33,19 @@ const app = express();
 // Create HTTP server
 const server = http.createServer(app);
 
+const allowedOrigins = [
+  "http://localhost:3000",
+  "http://localhost:3001",
+  "https://cafe-app-roan.vercel.app",
+  ...(process.env.FRONTEND_URL
+    ? process.env.FRONTEND_URL.split(",").map((url) => url.trim().replace(/\/$/, ""))
+    : []),
+].filter(Boolean);
+
 // Create socket server
 const io = new Server(server, {
   cors: {
-    origin: ["http://localhost:3000", "https://cafe-app-roan.vercel.app"],
+    origin: allowedOrigins,
     methods: ["GET", "POST"],
     credentials: true,
   },
@@ -73,7 +82,7 @@ app.use(morgan("dev"));
 
 app.use(
   cors({
-    origin: ["http://localhost:3000", "http://localhost:3001", "https://cafe-app-roan.vercel.app"],
+    origin: allowedOrigins,
     credentials: true,
   }),
 );

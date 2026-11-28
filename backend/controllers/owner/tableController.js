@@ -41,7 +41,8 @@ const createTable = asyncHandler(async (req, res) => {
   });
 
   // Generate QR URL
-  const qrCodeUrl = `${process.env.FRONTEND_URL}/customer/${req.user._id}/table/${table._id}`;
+  const frontendBaseUrl = (process.env.FRONTEND_URL || "").replace(/\/$/, "");
+  const qrCodeUrl = `${frontendBaseUrl}/customer/${req.user._id}/table/${table._id}`;
 
   table.qrCodeUrl = qrCodeUrl;
 

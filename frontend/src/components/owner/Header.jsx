@@ -1,5 +1,5 @@
 "use client";
-import { UserCircle, Menu, Volume2, VolumeX, Sparkles, X, Bell } from "lucide-react";
+import { UserCircle, Menu, Volume2, VolumeX, X } from "lucide-react";
 import Link from "next/link";
 import { useSelector } from "react-redux";
 import { useSocket } from "../SocketProvider";
@@ -9,64 +9,64 @@ export default function Header({ isSidebarOpen, setSidebarOpen }) {
   const { user } = useSelector((state) => state.auth);
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-20 bg-background/90 backdrop-blur-xl border-b border-border z-[70] px-4 md:px-8 flex items-center justify-between">
-      
-      {/* Left: Dynamic Cafe Identity */}
-      <div className="flex items-center gap-4">
-        <Link href="/owner" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20 group-hover:rotate-6 transition-transform shrink-0">
-            <span className="text-white font-bold text-xl italic uppercase">
-              {user?.cafeName ? user.cafeName.charAt(0) : "C"}
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <h1 className="text-lg md:text-xl font-display font-black text-foreground tracking-tighter uppercase italic leading-none group-hover:text-primary transition-colors">
-              {user?.cafeName || "CafeFlow"}
-            </h1>
-            {/* <span className="text-[8px] font-black text-secondary uppercase tracking-[0.3em] mt-1">
-              Premium Atelier
-            </span> */}
-          </div>
-        </Link>
-      </div>
+    <header className="fixed top-0 left-0 right-0 h-16 bg-card/90 backdrop-blur-md border-b border-border z-[70] px-4 md:px-6 flex items-center justify-between">
+      {/* Left: Brand Identity */}
+      <Link href="/owner" className="flex items-center gap-2.5 group">
+        <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-sm shadow-primary/20 group-hover:bg-primary-hover transition-colors shrink-0">
+          <span className="text-white font-display font-bold text-base uppercase">
+            {user?.cafeName ? user.cafeName.charAt(0) : "C"}
+          </span>
+        </div>
+        <div className="flex flex-col">
+          <span className="text-base font-display font-bold text-foreground tracking-tight leading-none group-hover:text-primary transition-colors">
+            {user?.cafeName || "CafeFlow"}
+          </span>
+          <span className="text-[10px] font-medium text-text-muted mt-0.5">
+            Management Console
+          </span>
+        </div>
+      </Link>
 
-      {/* Right: Restored Actions & Responsive Toggle */}
-      <div className="flex items-center gap-2 md:gap-4">
-        {/* Restored: Audio Notification Toggle */}
+      {/* Right: Compact Action Boxes */}
+      <div className="flex items-center gap-2.5">
         <button
           onClick={() => setIsAudioEnabled(!isAudioEnabled)}
-          className={`flex items-center gap-2 px-3 md:px-4 py-2 rounded-xl border transition-all duration-300 ${
+          title={isAudioEnabled ? "Mute order alerts" : "Enable order sound alerts"}
+          className={`flex items-center gap-1.5 h-9 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
             isAudioEnabled
-              ? "bg-success/10 border-success/20 text-success"
-              : "bg-primary/5 border-primary/20 text-primary animate-pulse"
+              ? "bg-success/10 border-success/25 text-success"
+              : "bg-background border-border text-text-muted hover:border-primary/30 hover:text-primary"
           }`}
         >
-          {isAudioEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
-          <span className="text-[9px] font-black uppercase tracking-widest hidden sm:inline">
-            {isAudioEnabled ? "Live" : "Muted"}
+          {isAudioEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+          <span className="hidden sm:inline">
+            {isAudioEnabled ? "Alerts Live" : "Alerts Muted"}
           </span>
         </button>
 
-        {/* Profile Identity: Hidden on Mobile for clean UI */}
         <Link
           href="/owner/profile"
-          className="hidden md:flex items-center gap-3 pl-2 py-1 pr-1.5 rounded-2xl hover:bg-card-soft transition-all group"
+          className="flex items-center gap-2.5 h-9 pl-2.5 pr-1.5 rounded-xl bg-background border border-border hover:border-primary/30 transition-all group"
         >
-          <div className="text-right">
-            <p className="text-sm font-bold text-foreground">{user?.name || "Cafe"}</p>
-            <p className="text-[9px] font-black text-text-muted uppercase tracking-widest">{user?.role || "cafe"}</p>
+          <div className="hidden md:block text-right leading-none">
+            <p className="text-xs font-semibold text-foreground">{user?.name || "Owner"}</p>
+            <p className="text-[10px] text-text-muted capitalize mt-0.5">{user?.role || "owner"}</p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-card border border-border flex items-center justify-center overflow-hidden shadow-sm group-hover:border-primary transition-all">
-             {user?.cafeLogo ? <img src={user.cafeLogo} className="w-full h-full object-cover" /> : <UserCircle size={24} className="text-text-muted" />}
+          <div className="w-6 h-6 rounded-lg bg-card border border-border flex items-center justify-center overflow-hidden shrink-0">
+            {user?.cafeLogo ? (
+              <img src={user.cafeLogo} alt="Cafe" className="w-full h-full object-cover" />
+            ) : (
+              <UserCircle size={16} className="text-text-muted" />
+            )}
           </div>
         </Link>
 
-        {/* Mobile Menu Icon: Positioned on the Right */}
         <button
           onClick={() => setSidebarOpen(!isSidebarOpen)}
-          className="p-2.5 bg-primary text-white rounded-xl md:hidden active:scale-90 transition-all shadow-lg shadow-primary/20 ml-2"
+          aria-label="Toggle Menu"
+          className="w-9 h-9 bg-primary text-white rounded-xl md:hidden flex items-center justify-center active:scale-95 transition-all shadow-sm"
         >
-          {isSidebarOpen ? <X size={22} /> : <Menu size={22} />}
+          {isSidebarOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
       </div>
     </header>

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { X, Loader2, Layers, Sparkles } from "lucide-react";
+import { X, Loader2, Layers, Check } from "lucide-react";
 import { createCategory, updateCategory } from "@/services/categoryServices";
 import { useToast } from "@/components/Toast";
 
@@ -17,10 +17,10 @@ export default function CategoryForm({ category, onClose, refresh }) {
       const token = localStorage.getItem("token");
       if (category) {
         await updateCategory(category._id, { name: name.trim() }, token);
-        addToast("Collection refined successfully.", "success");
+        addToast("Category updated successfully.", "success");
       } else {
         await createCategory({ name: name.trim() }, token);
-        addToast("New collection registered.", "success");
+        addToast("New category created.", "success");
       }
       refresh();
       onClose();
@@ -33,45 +33,68 @@ export default function CategoryForm({ category, onClose, refresh }) {
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-foreground/20 backdrop-blur-md" />
-      <motion.div 
-        initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }}
-        className="bg-card border border-border w-full max-w-md z-10 rounded-[3rem] p-10 shadow-2xl relative overflow-hidden"
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.18 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-foreground/25 backdrop-blur-xs"
+      />
+      <motion.div
+        initial={{ scale: 0.96, opacity: 0, y: 10 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.96, opacity: 0, y: 10 }}
+        transition={{ duration: 0.18, ease: "easeOut" }}
+        className="bg-card border border-border w-full max-w-sm z-10 rounded-2xl p-6 shadow-xl relative"
       >
-        <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-10 -mt-10 blur-3xl" />
-        
-        <div className="flex justify-between items-start mb-10 relative z-10">
-          <div className="space-y-1">
-            <h2 className="text-3xl font-display font-black text-foreground tracking-tighter italic leading-none">{category ? 'Update' : 'Create'} Category</h2>
-            {/* <p className="text-[10px] text-text-muted font-black uppercase tracking-[0.4em]">New Category</p> */}
-          </div>
-          <button onClick={onClose} className="p-3 bg-background hover:bg-card border border-border rounded-full text-text-muted transition-all"><X size={20}/></button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-8 relative z-10">
-          <div className="space-y-3 group">
-            <label className="text-[10px] font-black text-primary uppercase tracking-[0.3em] ml-1 group-focus-within:text-secondary transition-colors">Category Name</label>
-            <div className="relative">
-              <Layers size={20} className="absolute left-6 top-1/2 -translate-y-1/2 text-primary/40 group-focus-within:text-primary transition-all" />
-              <input 
-                type="text" required minLength={2}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full bg-background border border-border rounded-2xl py-5 pl-14 pr-6 text-foreground outline-none focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all font-display font-black text-2xl tracking-tight italic"
-                placeholder="Bevrages..."
-              />
+        <div className="flex justify-between items-center mb-5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+              <Layers size={17} />
+            </div>
+            <div>
+              <h2 className="text-base font-display font-bold text-foreground">
+                {category ? "Update Category" : "New Category"}
+              </h2>
+              <p className="text-[11px] text-text-muted">Organize menu items</p>
             </div>
           </div>
-
-          <button 
-            type="submit" 
-            disabled={loading} 
-            className="btn-primary w-full h-16 shadow-xl shadow-primary/20 text-sm uppercase tracking-widest font-black flex items-center justify-center gap-3 transition-transform active:scale-95"
+          <button
+            onClick={onClose}
+            className="w-8 h-8 bg-background hover:bg-card-soft border border-border rounded-lg text-text-muted flex items-center justify-center transition-colors cursor-pointer"
           >
-            {loading ? <Loader2 className="animate-spin" size={24} /> : (
+            <X size={16} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground block">
+              Category Name
+            </label>
+            <input
+              type="text"
+              required
+              minLength={2}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full h-11 bg-background border border-border rounded-xl px-3.5 text-sm font-medium text-foreground outline-none focus:border-primary focus:ring-3 focus:ring-primary/10 transition-all"
+              placeholder="e.g. Beverages, Pastries..."
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary w-full h-11 text-xs rounded-xl"
+          >
+            {loading ? (
+              <Loader2 className="animate-spin" size={16} />
+            ) : (
               <>
-                <span>{category ? "Update Category" : "Create Category"}</span>
-                <Sparkles size={18} />
+                <Check size={15} />
+                <span>{category ? "Save Changes" : "Create Category"}</span>
               </>
             )}
           </button>

@@ -1,19 +1,27 @@
 "use client";
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { X, IndianRupee, Sparkles, Clock, Plus, Minus, ChevronRight, MessageSquare } from "lucide-react";
+import {
+  X,
+  IndianRupee,
+  Clock,
+  Plus,
+  Minus,
+  ChevronRight,
+  MessageSquare,
+  ShoppingBag,
+} from "lucide-react";
 
 export default function ProductDetailModal({ product, onClose, onAdd }) {
   const [qty, setQty] = useState(1);
   const [showNotes, setShowNotes] = useState(false);
   const [specialInstructions, setSpecialInstructions] = useState("");
 
-  // Initialize selections — pick defaults or empty
   const [selections, setSelections] = useState(() => {
     if (!product.customizations || product.customizations.length === 0) return {};
     const initial = {};
-    product.customizations.forEach(group => {
-      const defaults = group.options.filter(o => o.isDefault);
+    product.customizations.forEach((group) => {
+      const defaults = group.options.filter((o) => o.isDefault);
       if (group.type === "SINGLE") {
         initial[group.groupName] = defaults.length > 0 ? [defaults[0]] : [];
       } else {
@@ -23,44 +31,46 @@ export default function ProductDetailModal({ product, onClose, onAdd }) {
     return initial;
   });
 
-  const hasCustomizations = product.customizations && product.customizations.length > 0;
+  const hasCustomizations =
+    product.customizations && product.customizations.length > 0;
 
-  // Toggle a single-select option
   const handleSingleSelect = (groupName, option) => {
-    setSelections(prev => ({
+    setSelections((prev) => ({
       ...prev,
-      [groupName]: [option]
+      [groupName]: [option],
     }));
   };
 
-  // Toggle a multi-select option
   const handleMultiToggle = (groupName, option, maxSelect) => {
-    setSelections(prev => {
+    setSelections((prev) => {
       const current = prev[groupName] || [];
-      const exists = current.find(o => o.name === option.name);
+      const exists = current.find((o) => o.name === option.name);
       if (exists) {
-        return { ...prev, [groupName]: current.filter(o => o.name !== option.name) };
+        return {
+          ...prev,
+          [groupName]: current.filter((o) => o.name !== option.name),
+        };
       }
       if (current.length >= maxSelect) return prev;
       return { ...prev, [groupName]: [...current, option] };
     });
   };
 
-  // Calculate total price
   const totalPrice = useMemo(() => {
     let extra = 0;
     if (hasCustomizations) {
-      Object.values(selections).forEach(selected => {
-        selected.forEach(opt => { extra += opt.extraPrice || 0; });
+      Object.values(selections).forEach((selected) => {
+        selected.forEach((opt) => {
+          extra += opt.extraPrice || 0;
+        });
       });
     }
     return (product.price + extra) * qty;
   }, [selections, qty, product.price, hasCustomizations]);
 
-  // Check if all required groups are selected
   const isValid = useMemo(() => {
     if (!hasCustomizations) return true;
-    return product.customizations.every(group => {
+    return product.customizations.every((group) => {
       if (!group.required) return true;
       const sel = selections[group.groupName] || [];
       return sel.length > 0;
@@ -70,13 +80,15 @@ export default function ProductDetailModal({ product, onClose, onAdd }) {
   const handleAdd = () => {
     if (!isValid) return;
 
-    // Build customization payload
     const customizationsPayload = hasCustomizations
       ? Object.entries(selections)
           .filter(([_, selected]) => selected.length > 0)
           .map(([groupName, selected]) => ({
             groupName,
-            selected: selected.map(o => ({ name: o.name, extraPrice: o.extraPrice || 0 }))
+            selected: selected.map((o) => ({
+              name: o.name,
+              extraPrice: o.extraPrice || 0,
+            })),
           }))
       : [];
 
@@ -85,149 +97,212 @@ export default function ProductDetailModal({ product, onClose, onAdd }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-foreground/30 backdrop-blur-md" />
-      <motion.div initial={{ scale: 0.9, y: 40 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 40 }} className="bg-card border border-border w-full max-w-md z-10 rounded-[3rem] overflow-hidden shadow-2xl relative flex flex-col max-h-[90vh]">
-        
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.18 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-foreground/30 backdrop-blur-xs"
+      />
+      <motion.div
+        initial={{ scale: 0.96, opacity: 0, y: 12 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.96, opacity: 0, y: 12 }}
+        transition={{ duration: 0.18, ease: "easeOut" }}
+        className="bg-card border border-border w-full max-w-md z-10 rounded-2xl overflow-hidden shadow-xl relative flex flex-col max-h-[88vh]"
+      >
         {/* Image Header */}
-        <div className="h-56 relative shrink-0">
-          <img src={product.images?.[0]} className="w-full h-full object-cover" alt={product.name} />
-          <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent" />
-          <button onClick={onClose} className="absolute top-6 right-6 p-3 bg-white/20 backdrop-blur-md rounded-full text-white"><X size={20}/></button>
-          
-          <div className="absolute bottom-6 left-8 flex items-center gap-2">
-            <span className="bg-secondary text-white text-[9px] font-black uppercase tracking-[0.2em] px-3 py-1 rounded-lg">{product.categoryId?.name}</span>
-            {/* Veg / Non-Veg Badge */}
-            <div className={`w-5 h-5 border-2 rounded flex items-center justify-center ${product.isVeg ? 'border-green-600' : 'border-red-600'}`}>
-              <div className={`w-2.5 h-2.5 rounded-full ${product.isVeg ? 'bg-green-600' : 'bg-red-600'}`} />
+        <div className="h-48 relative shrink-0 bg-background">
+          <img
+            src={product.images?.[0] || "/placeholder-food.jpg"}
+            className="w-full h-full object-cover"
+            alt={product.name}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+          <button
+            onClick={onClose}
+            className="absolute top-3 right-3 w-8 h-8 bg-white/90 rounded-full text-foreground flex items-center justify-center shadow-sm hover:bg-white transition-colors cursor-pointer"
+          >
+            <X size={16} />
+          </button>
+
+          <div className="absolute bottom-3 left-4 flex items-center gap-2">
+            {product.categoryId?.name && (
+              <span className="bg-card/95 text-foreground text-[10px] font-semibold px-2.5 py-1 rounded-lg shadow-xs">
+                {product.categoryId.name}
+              </span>
+            )}
+            <div
+              className={`w-5 h-5 border-[1.5px] rounded bg-white/95 flex items-center justify-center ${
+                product.isVeg ? "border-green-600" : "border-red-600"
+              }`}
+            >
+              <div
+                className={`w-2 h-2 rounded-full ${
+                  product.isVeg ? "bg-green-600" : "bg-red-600"
+                }`}
+              />
             </div>
           </div>
 
           {product.preparationTime > 0 && (
-            <div className="absolute bottom-6 right-8 flex items-center gap-1 bg-white/90 text-foreground text-[9px] font-black px-3 py-1 rounded-lg backdrop-blur-sm">
-              <Clock size={10} /> {product.preparationTime} min
+            <div className="absolute bottom-3 right-4 flex items-center gap-1 bg-white/95 text-foreground text-[10px] font-semibold px-2.5 py-1 rounded-lg shadow-xs">
+              <Clock size={11} className="text-primary" /> {product.preparationTime}{" "}
+              min
             </div>
           )}
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto no-scrollbar">
-          <div className="p-8 pt-4 space-y-5">
-            {/* Title + Description */}
-            <div className="space-y-1">
-              <h3 className="text-3xl font-display font-black text-foreground uppercase tracking-tight italic">{product.name}</h3>
-              <p className="text-[11px] font-bold text-text-muted uppercase tracking-[0.2em] italic leading-relaxed">{product.description || "Artisanal notes pending from our kitchen atelier."}</p>
-            </div>
-
-            {/* Base Price */}
-            <div className="flex items-center gap-1 text-primary">
-              <IndianRupee size={18} strokeWidth={3} />
-              <span className="text-2xl font-display font-black italic">{product.price}</span>
-              {hasCustomizations && <span className="text-[10px] text-text-muted font-bold ml-1 uppercase tracking-wider">base price</span>}
-            </div>
-
-            {/* Customization Groups */}
-            {hasCustomizations && (
-              <div className="space-y-4">
-                {product.customizations.map((group) => (
-                  <div key={group._id || group.groupName} className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-xs font-black text-foreground uppercase tracking-widest">{group.groupName}</h4>
-                        {group.required && (
-                          <span className="text-[8px] font-black text-white bg-accent px-2 py-0.5 rounded-full uppercase tracking-wider">Required</span>
-                        )}
-                      </div>
-                      <span className="text-[9px] text-text-muted font-bold uppercase tracking-wider">
-                        {group.type === "SINGLE" ? "Choose 1" : `Choose up to ${group.maxSelect}`}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      {group.options.map((option) => {
-                        const isSelected = (selections[group.groupName] || []).find(o => o.name === option.name);
-                        return (
-                          <button
-                            key={option._id || option.name}
-                            type="button"
-                            onClick={() => {
-                              if (group.type === "SINGLE") {
-                                handleSingleSelect(group.groupName, option);
-                              } else {
-                                handleMultiToggle(group.groupName, option, group.maxSelect);
-                              }
-                            }}
-                            className={`px-4 py-2.5 rounded-2xl border-2 text-xs font-black uppercase tracking-wider transition-all ${
-                              isSelected
-                                ? "bg-primary border-primary text-white shadow-lg shadow-primary/20"
-                                : "bg-background border-border text-foreground hover:border-primary/50"
-                            }`}
-                          >
-                            {option.name}
-                            {option.extraPrice > 0 && (
-                              <span className={`ml-1 ${isSelected ? 'text-white/80' : 'text-secondary'}`}>
-                                +₹{option.extraPrice}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Special Instructions */}
+        <div className="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-4">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <button
-                type="button"
-                onClick={() => setShowNotes(!showNotes)}
-                className="flex items-center gap-2 text-[10px] font-black text-text-muted uppercase tracking-widest hover:text-primary transition-colors"
-              >
-                <MessageSquare size={14} />
-                {showNotes ? "Hide" : "Add"} Special Instructions
-                <ChevronRight size={12} className={`transition-transform ${showNotes ? 'rotate-90' : ''}`} />
-              </button>
-              {showNotes && (
-                <motion.textarea
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  className="w-full mt-2 bg-background border border-border rounded-2xl py-3 px-4 text-sm text-foreground outline-none focus:border-primary resize-none h-20 italic"
-                  placeholder="e.g. No onions, less spicy, extra sauce..."
-                  value={specialInstructions}
-                  onChange={(e) => setSpecialInstructions(e.target.value)}
-                  maxLength={500}
-                />
-              )}
+              <h3 className="text-lg font-display font-bold text-foreground leading-snug">
+                {product.name}
+              </h3>
+              <p className="text-xs text-text-muted mt-1 leading-relaxed">
+                {product.description || "Freshly crafted by our kitchen team."}
+              </p>
             </div>
+            <div className="flex items-center text-primary font-display font-bold text-lg shrink-0">
+              <IndianRupee size={15} strokeWidth={2.5} />
+              <span>{product.price}</span>
+            </div>
+          </div>
+
+          {/* Customization Groups */}
+          {hasCustomizations && (
+            <div className="space-y-3">
+              {product.customizations.map((group) => (
+                <div
+                  key={group._id || group.groupName}
+                  className="bg-background border border-border rounded-xl p-3.5 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-xs font-semibold text-foreground">
+                        {group.groupName}
+                      </h4>
+                      {group.required && (
+                        <span className="text-[10px] font-semibold text-accent bg-accent/10 px-2 py-0.5 rounded-full">
+                          Required
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[10px] text-text-muted font-medium">
+                      {group.type === "SINGLE"
+                        ? "Pick 1"
+                        : `Up to ${group.maxSelect}`}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {group.options.map((option) => {
+                      const isSelected = (
+                        selections[group.groupName] || []
+                      ).find((o) => o.name === option.name);
+                      return (
+                        <button
+                          key={option._id || option.name}
+                          type="button"
+                          onClick={() => {
+                            if (group.type === "SINGLE") {
+                              handleSingleSelect(group.groupName, option);
+                            } else {
+                              handleMultiToggle(
+                                group.groupName,
+                                option,
+                                group.maxSelect
+                              );
+                            }
+                          }}
+                          className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                            isSelected
+                              ? "bg-primary border-primary text-white shadow-xs"
+                              : "bg-card border-border text-foreground hover:border-primary/50"
+                          }`}
+                        >
+                          {option.name}
+                          {option.extraPrice > 0 && (
+                            <span
+                              className={`ml-1 ${
+                                isSelected ? "text-white/85" : "text-primary"
+                              }`}
+                            >
+                              +₹{option.extraPrice}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Special Instructions */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowNotes(!showNotes)}
+              className="flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-primary transition-colors cursor-pointer"
+            >
+              <MessageSquare size={13} />
+              <span>{showNotes ? "Hide" : "Add"} cooking instructions</span>
+              <ChevronRight
+                size={13}
+                className={`transition-transform ${showNotes ? "rotate-90" : ""}`}
+              />
+            </button>
+            {showNotes && (
+              <motion.textarea
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="w-full mt-2 bg-background border border-border rounded-xl p-3 text-xs text-foreground outline-none focus:border-primary resize-none h-20"
+                placeholder="e.g. Less sugar, oat milk, extra hot..."
+                value={specialInstructions}
+                onChange={(e) => setSpecialInstructions(e.target.value)}
+                maxLength={500}
+              />
+            )}
           </div>
         </div>
 
-        {/* Fixed Bottom — Qty + Add Button */}
-        <div className="p-6 border-t border-border bg-card shrink-0 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4 bg-background px-4 py-2 rounded-2xl border border-border shadow-inner">
-               <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} className="text-primary hover:scale-110"><Minus size={16} /></button>
-               <span className="font-display font-black text-xl text-foreground w-6 text-center">{qty}</span>
-               <button type="button" onClick={() => setQty(qty + 1)} className="text-primary hover:scale-110"><Plus size={16} /></button>
-            </div>
-            <div className="flex items-center gap-1 text-primary">
-              <IndianRupee size={20} strokeWidth={3} />
-              <span className="text-3xl font-display font-black italic">{totalPrice}</span>
-            </div>
+        {/* Bottom Stepper + Add CTA */}
+        <div className="p-4 border-t border-border bg-card shrink-0 flex items-center gap-3">
+          <div className="flex items-center gap-2 bg-background px-2.5 h-11 rounded-xl border border-border">
+            <button
+              type="button"
+              onClick={() => setQty(Math.max(1, qty - 1))}
+              className="w-7 h-7 rounded-lg hover:bg-card flex items-center justify-center text-primary cursor-pointer"
+            >
+              <Minus size={14} />
+            </button>
+            <span className="font-display font-bold text-sm text-foreground w-5 text-center">
+              {qty}
+            </span>
+            <button
+              type="button"
+              onClick={() => setQty(qty + 1)}
+              className="w-7 h-7 rounded-lg hover:bg-card flex items-center justify-center text-primary cursor-pointer"
+            >
+              <Plus size={14} />
+            </button>
           </div>
 
           <button
             type="button"
             onClick={handleAdd}
             disabled={!isValid}
-            className="w-full h-14 bg-primary text-white rounded-[1.8rem] flex items-center justify-center gap-3 text-sm font-black uppercase tracking-widest shadow-xl shadow-primary/20 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex-1 h-11 btn-primary text-xs rounded-xl disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Add to Cart <Sparkles size={18} />
+            <ShoppingBag size={15} />
+            <span>Add to Basket · ₹{totalPrice}</span>
           </button>
         </div>
-
       </motion.div>
     </div>
   );

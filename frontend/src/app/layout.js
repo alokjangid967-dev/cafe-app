@@ -1,7 +1,7 @@
-import {Inter, Poppins} from "next/font/google";
+import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
-import {ReduxProvider} from "@/redux/Providers";
-import {ToastProvider} from "@/components/Toast";
+import { ReduxProvider } from "@/redux/Providers";
+import { ToastProvider } from "@/components/Toast";
 
 // Inter for Body & UI text
 const inter = Inter({
@@ -12,20 +12,20 @@ const inter = Inter({
 
 // Poppins for Headings & Branding
 const poppins = Poppins({
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
   variable: "--font-poppins",
   display: "swap",
 });
 
 export const metadata = {
-  title: "Cafe Management",
+  title: "CafeFlow — Smart Cafe Management",
   description: "Modern QR-based ordering and management system for cafes.",
 };
 
-export default function RootLayout({children}) {
+export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body className={`${inter.variable} ${poppins.variable} font-sans`}>
         <div className="min-h-screen flex flex-col">
           <ReduxProvider>

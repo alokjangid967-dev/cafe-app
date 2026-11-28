@@ -1,6 +1,6 @@
 "use client";
-import {useState, useEffect} from "react";
-import {motion, AnimatePresence} from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus,
   RefreshCw,
@@ -8,17 +8,15 @@ import {
   Edit3,
   QrCode,
   LayoutGrid,
-  Coffee,
-  Sparkles,
-  MapPin,
+  Loader2,
 } from "lucide-react";
-import {getTables, deleteTable} from "@/services/tableService";
+import { getTables, deleteTable } from "@/services/tableService";
 import TableForm from "./TableForm";
 import QRCodeModal from "./QRCodeModal";
-import {useToast} from "@/components/Toast";
+import { useToast } from "@/components/Toast";
 
 export default function TableManagement() {
-  const {addToast} = useToast();
+  const { addToast } = useToast();
   const [tables, setTables] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -43,173 +41,176 @@ export default function TableManagement() {
   }, []);
 
   const handleDelete = async (id) => {
-    if (window.confirm("Terminate this table's digital access?")) {
+    if (window.confirm("Remove this table and its QR code?")) {
       try {
         const token = localStorage.getItem("token");
         await deleteTable(id, token);
-        addToast("Table infrastructure removed.", "success"); // Success Toast
+        addToast("Table removed.", "success");
         fetchTables();
       } catch (err) {
-        addToast("Failed to terminate table access.", "error"); // Error Toast
+        addToast("Failed to remove table.", "error");
       }
     }
   };
 
+  const availableCount = tables.filter((t) => t.status === "AVAILABLE").length;
+  const occupiedCount = tables.filter((t) => t.status === "OCCUPIED").length;
+
   return (
-    <div className="space-y-4 pb-5">
-      {/* 🏛️ Artisanal Header Section */}
-      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-border pb-4">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-primary">
-            <LayoutGrid size={16} />
-            <span className="text-[10px] font-black uppercase tracking-[0.4em]">
-              Floor Infrastructure
-            </span>
-          </div>
-          <h1 className="text-4xl font-display font-black text-foreground tracking-tighter italic">
-            Table Management
+    <div className="space-y-5 pb-8">
+      {/* Compact Header */}
+      <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-border pb-4">
+        <div>
+          <h1 className="text-2xl font-display font-bold text-foreground tracking-tight">
+            Tables & QR Codes
           </h1>
-          <p className="text-text-muted text-sm font-medium italic">
-            Command center for your cafe's physical guest flow.
+          <p className="text-xs text-text-muted mt-0.5">
+            Manage seating availability and guest QR ordering links.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="hidden sm:flex items-center gap-6 px-6 py-3 bg-card border border-border rounded-2xl shadow-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
-              <span className="text-[10px] font-black text-foreground uppercase tracking-widest">
-                Available:{" "}
-                {tables.filter((t) => t.status === "AVAILABLE").length}
-              </span>
-            </div>
-            <div className="w-[1px] h-4 bg-border" />
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-warning" />
-              <span className="text-[10px] font-black text-foreground uppercase tracking-widest">
-                Occupied: {tables.filter((t) => t.status === "OCCUPIED").length}
-              </span>
-            </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Compact Status Pills */}
+          <div className="flex items-center gap-3 px-3.5 h-10 bg-card border border-border rounded-xl text-xs">
+            <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+              <span className="w-2 h-2 rounded-full bg-success" />
+              Free: <strong>{availableCount}</strong>
+            </span>
+            <span className="w-px h-3.5 bg-border" />
+            <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+              <span className="w-2 h-2 rounded-full bg-warning" />
+              Occupied: <strong>{occupiedCount}</strong>
+            </span>
           </div>
+
           <button
             onClick={fetchTables}
-            className="p-3.5 bg-card border border-border rounded-2xl text-text-muted hover:text-primary transition-all shadow-sm"
+            title="Refresh"
+            className="w-10 h-10 bg-card border border-border rounded-xl text-text-muted hover:text-primary hover:border-primary/40 transition-all flex items-center justify-center cursor-pointer"
           >
-            <RefreshCw size={20} className={loading ? "animate-spin" : ""} />
+            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
           </button>
+
           <button
             onClick={() => {
               setSelectedTable(null);
               setShowForm(true);
             }}
-            className="btn-primary h-14 px-8 shadow-xl shadow-primary/20"
+            className="btn-primary h-10 px-4 text-xs rounded-xl"
           >
-            <Plus size={20} />{" "}
-            <span className="font-bold tracking-wide uppercase text-xs">
-              Register Table
-            </span>
+            <Plus size={16} />
+            <span>Add Table</span>
           </button>
         </div>
       </header>
 
-      {/* ☕ Luxury Table Grid */}
-      <div className="min-h-[400px]">
-        {tables.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-8">
+      {/* Small Box Table Grid */}
+      <div className="min-h-[320px]">
+        {loading && tables.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-20 gap-3">
+            <Loader2 className="animate-spin text-primary" size={26} />
+            <p className="text-xs text-text-muted">Loading tables...</p>
+          </div>
+        ) : tables.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
             <AnimatePresence>
-              {tables.map((table, idx) => (
-                <motion.div
-                  layout
-                  key={table._id}
-                  initial={{opacity: 0, y: 20}}
-                  animate={{opacity: 1, y: 0}}
-                  transition={{delay: idx * 0.05}}
-                  className="glass-card group p-8 flex flex-col items-center text-center relative overflow-hidden"
-                >
-                  {/* Background Accent Ornament */}
-                  <div className="absolute -top-10 -right-10 opacity-[0.03] group-hover:rotate-12 transition-transform duration-700">
-                    <Coffee size={120} />
-                  </div>
-
-                  <div
-                    className={`w-24 h-24 rounded-[2.5rem] flex flex-col items-center justify-center mb-6 border-2 shadow-inner transition-all duration-500 ${table.status === "AVAILABLE" ? "bg-background border-success/30 text-success" : "bg-background border-warning/30 text-warning"}`}
-                  >
-                    <span className="text-4xl font-display font-black tracking-tighter">
-                      {table.tableNumber}
-                    </span>
-                    <Sparkles size={12} className="mt-1 opacity-50" />
-                  </div>
-
-                  <div
-                    className={`flex items-center gap-2 mb-8 px-4 py-1.5 rounded-full border ${table.status === "AVAILABLE" ? "bg-success/5 border-success/10 text-success" : "bg-warning/5 border-warning/10 text-warning"}`}
+              {tables.map((table, idx) => {
+                const isAvailable = table.status === "AVAILABLE";
+                return (
+                  <motion.div
+                    layout
+                    key={table._id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.2, delay: idx * 0.02 }}
+                    className="glass-card p-4 flex flex-col items-center text-center gap-3 group"
                   >
                     <div
-                      className={`w-1.5 h-1.5 rounded-full ${table.status === "AVAILABLE" ? "bg-success" : "bg-warning"} animate-pulse`}
-                    />
-                    <p className="text-[10px] font-black uppercase tracking-[0.3em]">
-                      {table.status}
-                    </p>
-                  </div>
+                      className={`w-14 h-14 rounded-2xl flex items-center justify-center border font-display font-bold text-xl transition-colors ${
+                        isAvailable
+                          ? "bg-success/8 border-success/25 text-success"
+                          : "bg-warning/10 border-warning/30 text-warning"
+                      }`}
+                    >
+                      {table.tableNumber}
+                    </div>
 
-                  <div className="flex gap-3 pt-6 border-t border-border w-full justify-center">
-                    <TableAction
-                      icon={<QrCode size={18} />}
-                      onClick={() => setShowQR(table)}
-                      label="QR"
-                    />
-                    <TableAction
-                      icon={<Edit3 size={18} />}
-                      onClick={() => {
-                        setSelectedTable(table);
-                        setShowForm(true);
-                      }}
-                      label="Edit"
-                    />
-                    <TableAction
-                      icon={<Trash2 size={18} />}
-                      onClick={() => handleDelete(table._id)}
-                      danger
-                      label="Delete"
-                    />
-                  </div>
-                </motion.div>
-              ))}
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-foreground">
+                        Table {table.tableNumber}
+                      </p>
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
+                          isAvailable
+                            ? "bg-success/8 border-success/20 text-success"
+                            : "bg-warning/10 border-warning/20 text-warning"
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isAvailable ? "bg-success" : "bg-warning"
+                          }`}
+                        />
+                        {table.status}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-center gap-1.5 pt-3 border-t border-border w-full">
+                      <TableAction
+                        icon={<QrCode size={14} />}
+                        onClick={() => setShowQR(table)}
+                        label="View QR"
+                      />
+                      <TableAction
+                        icon={<Edit3 size={14} />}
+                        onClick={() => {
+                          setSelectedTable(table);
+                          setShowForm(true);
+                        }}
+                        label="Edit"
+                      />
+                      <TableAction
+                        icon={<Trash2 size={14} />}
+                        onClick={() => handleDelete(table._id)}
+                        danger
+                        label="Delete"
+                      />
+                    </div>
+                  </motion.div>
+                );
+              })}
             </AnimatePresence>
           </div>
         ) : (
-          /* 🎨 Premium Empty State - Matches Orders Management Professionalism */
           <motion.div
-            initial={{opacity: 0, scale: 0.95}}
-            animate={{opacity: 1, scale: 1}}
-            className="flex flex-col items-center justify-center py-32 bg-card/30 rounded-[3.5rem] border border-dashed border-border text-center px-6"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex flex-col items-center justify-center py-20 bg-card/60 rounded-2xl border border-dashed border-border text-center px-6"
           >
-            <div className="w-20 h-20 bg-background rounded-[2.5rem] flex items-center justify-center text-border border border-border shadow-inner mb-6 transition-all duration-700 hover:rotate-6">
-              <LayoutGrid size={40} strokeWidth={1} />
+            <div className="w-12 h-12 bg-background rounded-2xl flex items-center justify-center text-text-muted border border-border mb-3">
+              <LayoutGrid size={22} />
             </div>
-            <div className="space-y-2">
-              <h3 className="text-2xl font-display font-black text-foreground uppercase tracking-tight italic">
-                No Tables Available 
-              </h3>
-              <p className="text-[10px] font-black text-text-muted uppercase tracking-[0.4em] italic max-w-xs leading-loose">
-                Register your cafe's first table to begin curating rituals.
-              </p>
-            </div>
+            <h3 className="text-base font-display font-semibold text-foreground">
+              No tables registered
+            </h3>
+            <p className="text-xs text-text-muted mt-1 max-w-xs">
+              Add your first table to generate a scannable QR ordering link.
+            </p>
             <button
               onClick={() => {
                 setSelectedTable(null);
                 setShowForm(true);
               }}
-              className="mt-10 flex items-center gap-2 text-primary hover:text-primary-hover transition-all text-[10px] font-black uppercase tracking-widest group"
+              className="mt-5 btn-primary h-10 px-5 text-xs rounded-xl"
             >
-              <Plus
-                size={16}
-                className="group-hover:rotate-90 transition-transform"
-              />
-              Add First Table
+              <Plus size={15} />
+              <span>Add First Table</span>
             </button>
           </motion.div>
         )}
       </div>
+
       <AnimatePresence>
         {showForm && (
           <TableForm
@@ -226,12 +227,16 @@ export default function TableManagement() {
   );
 }
 
-function TableAction({icon, onClick, danger, label}) {
+function TableAction({ icon, onClick, danger, label }) {
   return (
     <button
       onClick={onClick}
       title={label}
-      className={`p-3 rounded-xl border border-border transition-all hover:scale-110 active:scale-90 shadow-sm ${danger ? "hover:bg-error hover:text-white hover:border-error" : "hover:bg-primary hover:text-white hover:border-primary"}`}
+      className={`w-8 h-8 rounded-lg bg-background border border-border flex items-center justify-center transition-colors cursor-pointer ${
+        danger
+          ? "text-text-muted hover:bg-error/10 hover:text-error hover:border-error/30"
+          : "text-text-muted hover:bg-primary/10 hover:text-primary hover:border-primary/30"
+      }`}
     >
       {icon}
     </button>
