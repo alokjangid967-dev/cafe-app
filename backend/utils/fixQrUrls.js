@@ -10,24 +10,21 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const Table = require("../models/Table");
 
-const FRONTEND_URL = process.env.FRONTEND_URL;
-
-if (!FRONTEND_URL) {
-  console.error("❌ FRONTEND_URL is not set in .env");
-  process.exit(1);
-}
+const FRONTEND_URL = (
+  process.env.FRONTEND_URL || "https://cafe-app-self.vercel.app"
+).replace(/\/$/, "");
 
 async function fixQrUrls() {
   try {
     await mongoose.connect(process.env.MONGO_URI);
     console.log("✅ Connected to MongoDB");
 
-    // Find all tables with a localhost URL
+    // Find all tables whose qrCodeUrl does not already use the target FRONTEND_URL
     const tables = await Table.find({
-      qrCodeUrl: { $regex: "localhost", $options: "i" },
+      qrCodeUrl: { $not: new RegExp(`^${FRONTEND_URL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/customer/`) },
     });
 
-    console.log(`🔍 Found ${tables.length} table(s) with localhost QR URLs`);
+    console.log(`🔍 Found ${tables.length} table(s) needing QR URL update`);
 
     if (tables.length === 0) {
       console.log("✅ No tables need updating.");

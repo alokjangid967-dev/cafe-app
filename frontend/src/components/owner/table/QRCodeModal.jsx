@@ -9,8 +9,22 @@ export default function QRCodeModal({ table, onClose }) {
   const { addToast } = useToast();
   const [copied, setCopied] = useState(false);
 
+  const hostedOrigin = (
+    process.env.NEXT_PUBLIC_FRONTEND_URL || "https://cafe-app-self.vercel.app"
+  ).replace(/\/$/, "");
+
+  const qrUrl = (() => {
+    const raw = table?.qrCodeUrl || "";
+    if (!raw) return "";
+    if (raw.includes("/customer/") && /localhost|127\.0\.0\.1|cafe-app-roan\.vercel\.app/i.test(raw)) {
+      const path = raw.slice(raw.indexOf("/customer/"));
+      return `${hostedOrigin}${path}`;
+    }
+    return raw;
+  })();
+
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(table.qrCodeUrl);
+    navigator.clipboard.writeText(qrUrl);
     setCopied(true);
     addToast("Guest access link copied to clipboard.", "success");
     setTimeout(() => setCopied(false), 2000);
@@ -97,7 +111,7 @@ export default function QRCodeModal({ table, onClose }) {
           <div className="bg-white p-4 rounded-xl shadow-xs border border-border">
             <QRCodeSVG
               id={`qr-table-${table.tableNumber}`}
-              value={table.qrCodeUrl}
+              value={qrUrl}
               size={168}
               level={"H"}
               fgColor="#6F4E37"

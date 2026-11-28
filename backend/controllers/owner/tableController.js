@@ -41,7 +41,9 @@ const createTable = asyncHandler(async (req, res) => {
   });
 
   // Generate QR URL
-  const frontendBaseUrl = (process.env.FRONTEND_URL || "").replace(/\/$/, "");
+  const frontendBaseUrl = (
+    process.env.FRONTEND_URL || "https://cafe-app-self.vercel.app"
+  ).replace(/\/$/, "");
   const qrCodeUrl = `${frontendBaseUrl}/customer/${req.user._id}/table/${table._id}`;
 
   table.qrCodeUrl = qrCodeUrl;
